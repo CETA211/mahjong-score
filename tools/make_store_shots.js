@@ -77,24 +77,15 @@ async function appShot(scene) {
     await sleep(300);
     const ok = await page.evaluate(() => document.getElementById('swipeArrowSvg').style.display === 'block');
     if (!ok) console.warn('  !! swipe arrow not shown');
-    /* スクショ用の重ね描き（アプリ本体には無い）: 縮小表示でも「なぞる」が伝わるよう
-     * 実際の細い矢印の代わりに太い軌跡・指のタッチ円・「払う人/もらう人」の札を描く */
+    /* 矢印はアプリ実物（swipeArrowSvg）をそのまま写す。
+     * 重ね描き（アプリ本体には無い）は指のタッチ円と「払う人/もらう人」の札だけ。
+     * 矢印の先端は指の22px手前に出るので、円は半径20px・ほぼ透明にして先端を隠さない */
     await page.evaluate(({ x, y }) => {
-      document.getElementById('swipeArrowSvg').style.display = 'none';
       const src = document.querySelector('[data-player-id="west"]').getBoundingClientRect();
       const dst = document.querySelector('[data-player-id="east"]').getBoundingClientRect();
-      const sx = src.left + src.width / 2, sy = src.bottom - 6;
-      const ns = 'http://www.w3.org/2000/svg';
-      const svg = document.createElementNS(ns, 'svg');
-      svg.setAttribute('style', `position:fixed;left:0;top:0;width:${innerWidth}px;height:${innerHeight}px;z-index:99998;pointer-events:none;overflow:visible`);
-      svg.innerHTML = `<defs><linearGradient id="tr" gradientUnits="userSpaceOnUse" x1="${sx}" y1="${sy}" x2="${x}" y2="${y - 30}">
-          <stop offset="0" stop-color="#d9a92b" stop-opacity=".25"/><stop offset="1" stop-color="#d9a92b" stop-opacity=".95"/></linearGradient></defs>
-        <line x1="${sx}" y1="${sy}" x2="${x}" y2="${y - 30}" stroke="url(#tr)" stroke-width="16" stroke-linecap="round"/>
-        <path d="M ${x - 17} ${y - 44} L ${x} ${y - 24} L ${x + 17} ${y - 44}" fill="none" stroke="#d9a92b" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`;
-      document.body.appendChild(svg);
       const el = (css, html) => { const d = document.createElement('div'); d.style.cssText = css + ';position:fixed;z-index:99999;pointer-events:none'; d.innerHTML = html || ''; document.body.appendChild(d); };
-      el(`left:${x - 26}px;top:${y - 26}px;width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.6);
-        border:3px solid rgba(28,118,34,.9);box-shadow:0 0 0 10px rgba(28,118,34,.2),0 6px 16px rgba(0,0,0,.25)`);
+      el(`left:${x - 20}px;top:${y - 20}px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.25);
+        border:3px solid rgba(28,118,34,.9);box-shadow:0 0 0 8px rgba(28,118,34,.18),0 4px 12px rgba(0,0,0,.2)`);
       const pill = (bg) => `padding:5px 11px;border-radius:999px;background:${bg};color:#fff;font:800 13px/1 'Noto Sans JP','Yu Gothic',sans-serif;letter-spacing:1px;box-shadow:0 3px 8px rgba(0,0,0,.2);transform:translateY(-50%)`;
       el(`left:${src.right + 10}px;top:${src.top + src.height / 2}px;${pill('#c62832')}`, '払う人');
       el(`left:${dst.right + 10}px;top:${dst.top + dst.height / 2}px;${pill('#1c7622')}`, 'もらう人');
