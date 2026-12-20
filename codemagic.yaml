@@ -32,8 +32,8 @@ workflows:
         XCODE_SCHEME: "App"
       node: 20
       # 2026-12-21: latest が Xcode 27.2 になり archive が exit 65 で失敗したため 26.6 に固定。
-      # Apple の提出要件は Xcode 26 以降（2026-04-28〜）。要件が 27 に上がる前に、
-      # Capacitor の更新などで 27 対応をしてから latest に戻すこと。
+      # 期限: 2027年4月から「Xcode 27 以降・iOS 15 以上を対象」が提出の必須条件になる（Apple の警告 90725 / 90068）。
+      # それまでに Capacitor を更新して 27 対応をし、latest に戻すこと。
       xcode: 26.6
       cocoapods: default
     scripts:
