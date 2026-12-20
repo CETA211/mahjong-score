@@ -34,6 +34,9 @@ Windows のまま **Mac を使わずに** クラウドCI（Codemagic）で iOS �
 1. Codemagic にこの GitHub リポジトリを接続
 2. **Teams → Integrations → App Store Connect** に上記APIキーを登録（名前を `CodemagicApiKey` にすると `codemagic.yaml` 無修正で動く。違う名前なら yaml の `integrations: app_store_connect:` を合わせる）
 3. ビルド開始 → `ios-release` ワークフローを実行
+4. **GitHub の Webhook を登録**（これが無いと push してもビルドは始まらない）:
+   GitHub の Settings → Webhooks に `https://api.codemagic.io/hooks/<CodemagicのアプリID>`（application/json・push のみ）。
+   `codemagic.yaml` の `triggering` だけでは動かない。push 後は Codemagic の Builds で開始を確認する
 
 CI が自動で行うこと:
 - `npm ci`（package-lock.json による決定的インストール）→ `npm run build:web`（www生成）
