@@ -140,4 +140,4 @@ The Settings screen contains no rate, money or stake option of any kind.
 ## バージョン情報
 
 - 1.0.0: 「初回リリース」
-- 1.0.1（予定・掲載情報の更新のみ）: 新機能欄「App Store の紹介画像と説明を更新しました（アプリの機能に変更はありません）」
+- 1.0.1（掲載情報の更新のみ）: 新機能欄「App Store の紹介画像とアプリ名の表記を更新しました（アプリの機能に変更はありません）」
