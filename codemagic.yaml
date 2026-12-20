@@ -31,9 +31,10 @@ workflows:
         XCODE_WORKSPACE: "ios/App/App.xcworkspace"
         XCODE_SCHEME: "App"
       node: 20
-      # xcode は latest を維持（Apple の SDK 要件更新に自動追従するため）。
-      # メジャー更新でビルドが壊れた場合は一時的に "16.2" のように固定して切り分けること。
-      xcode: latest
+      # 2026-12-21: latest が Xcode 27.2 になり archive が exit 65 で失敗したため 26.6 に固定。
+      # Apple の提出要件は Xcode 26 以降（2026-04-28〜）。要件が 27 に上がる前に、
+      # Capacitor の更新などで 27 対応をしてから latest に戻すこと。
+      xcode: 26.6
       cocoapods: default
     scripts:
       - name: npm 依存をインストール（lockfile による決定的ビルド）
@@ -91,7 +92,11 @@ workflows:
           xcode-project build-ipa \
             --workspace "$XCODE_WORKSPACE" \
             --scheme "$XCODE_SCHEME" \
-            --archive-flags="-destination 'generic/platform=iOS'"
+            --archive-flags="-destination 'generic/platform=iOS'" || {
+            echo "=== xcodebuild のエラー行 ==="
+            grep -hE "error:|errSec|FAILED|The following build commands failed" -A2 /tmp/xcodebuild_logs/*.log | head -80 || true
+            exit 65
+          }
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
