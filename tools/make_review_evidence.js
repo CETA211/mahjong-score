@@ -24,7 +24,7 @@ async function newPage(browser, { w = 390, h = 844, live = null } = {}) {
   await page.setViewport({ width: w, height: h, deviceScaleFactor: 2 });
   await page.evaluateOnNewDocument((names, live) => {
     localStorage.clear();
-    localStorage.setItem('mahjong_tutorial_shown', '1');
+    localStorage.setItem('mahjong_tutorial_shown', '2');
     localStorage.setItem('mahjong_theme', 'green');
     localStorage.setItem('mahjong_player_names', JSON.stringify(names));
     if (live) localStorage.setItem('mahjong_live_state', JSON.stringify(live));

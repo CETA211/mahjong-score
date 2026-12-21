@@ -1,13 +1,13 @@
 {
   "name": "tenbo-irazu",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "private": true,
   "description": "点棒いらず — 麻雀点数管理（Capacitor iOS ラッパー）",
   "scripts": {
     "build:web": "node tools/build_www.js",
     "sync": "npm run build:web && npx cap sync",
     "open:ios": "npx cap open ios",
-    "test": "node test_output/headless_test.js && node test_output/headless_test2.js && node test_output/headless_test3.js && node test_output/headless_test4.js && node test_output/headless_test5.js && node test_output/headless_test6.js && node test_output/headless_test7.js"
+    "test": "node test_output/headless_test.js && node test_output/headless_test2.js && node test_output/headless_test3.js && node test_output/headless_test4.js && node test_output/headless_test5.js && node test_output/headless_test6.js && node test_output/headless_test7.js && node test_output/headless_test8.js"
   },
   "dependencies": {
     "@capacitor/app": "^6.0.0",

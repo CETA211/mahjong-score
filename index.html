@@ -187,6 +187,10 @@
       user-select: none;
     }
     .dealer-indicator:active { opacity: 0.4; }
+    /* 試合中は親を手で変えられない → 押した反応を出さない */
+    body.in-match .dealer-indicator { cursor: default; }
+    body.in-match .dealer-indicator:active { opacity: 0.85; }
+    body.in-match .dealer-indicator.is-dealer:active { opacity: 1; }
     .di-wind { /* always visible */ }
     .di-oya {
       display: inline-block;
@@ -242,8 +246,12 @@
       border-radius: 8px; cursor: pointer;
       touch-action: manipulation; -webkit-tap-highlight-color: transparent;
       transition: color 0.15s, background 0.15s;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      white-space: nowrap; overflow: hidden;
     }
+    /* flex の箱に直接入れた文字には「…」が効かないため、文字は span に入れて省略する */
+    .pn-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    /* カード幅に入らない名前だけ間隔を詰める（fitNames が付ける） */
+    .player-name.tight { letter-spacing: 0; padding-left: 2px; padding-right: 2px; gap: 2px; }
     .player-name:active { background: rgba(200,168,64,0.14); }
     .player-name::after {
       content: '✎'; font-size: 0.72em; opacity: 0.45; flex-shrink: 0;
@@ -257,6 +265,7 @@
       user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
     }
     .name-grip:active { cursor: grabbing; }
+    body.in-match .name-grip { opacity: 0.25; cursor: not-allowed; }
     .name-row.row-dragging { opacity: 0.45; }
     .name-row.row-drop { outline: 2px dashed var(--gold); outline-offset: 2px; }
     [data-skin="green"] .name-row.row-drop { outline-color: #1c7622; }
@@ -523,6 +532,18 @@
     }
     .ci-sub .ci-num { color: var(--gold); font-weight: 800; }
     .ci-sub .ci-unit { font-size: 0.78em; opacity: 0.85; }
+    /* 場の合計がずれている間だけ出す警告 */
+    .ci-warn {
+      display: none; font-size: clamp(0.62rem, 1.5vw, 0.82rem); font-weight: 800;
+      color: #ff7070; white-space: nowrap; font-feature-settings: "tnum";
+    }
+    .ci-warn.show { display: block; }
+    .total-note {
+      text-align: center; font-size: 0.74rem; font-weight: 600; color: var(--dim);
+      margin: -4px 0 10px; line-height: 1.5; font-feature-settings: "tnum";
+    }
+    .total-note.off { color: #ff7070; font-weight: 800; }
+    [data-theme="light"] .ci-warn, [data-theme="light"] .total-note.off { color: #c62832; }
 
     /* ── プレイヤー選択ボタン（リーチ/流局モーダル） ── */
     .pick-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
@@ -956,8 +977,8 @@
     .rank-badge.rank-3 { background: #CD7F32; color: #ffffff; }
     .rank-badge.rank-4 { background: #3a3a3a; color: #cccccc; }
 
-    .rank-pname { flex: 1; font-size: 0.9rem; font-weight: 700; color: var(--text); }
-    .rank-scores { text-align: right; }
+    .rank-pname { flex: 1 1 auto; min-width: 0; max-width: 8.2em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.9rem; font-weight: 700; color: var(--text); }
+    .rank-scores { flex: 0 1000000 auto; margin-left: auto; text-align: right; }  /* 狭い画面では先に内訳を折り返し、足りない分だけ名前を縮める。比率が小さいと名前も1px未満縮んで「…」になる */
     .rank-score {
       font-size: 1.1rem; font-weight: 800; font-feature-settings: "tnum";
       color: var(--text); letter-spacing: -0.5px;
@@ -965,7 +986,9 @@
     .rank-detail {
       font-size: 0.68rem; color: var(--dim); margin-top: 1px;
       font-feature-settings: "tnum";
+      display: flex; flex-wrap: wrap; justify-content: flex-end; column-gap: 1em;
     }
+    .rank-detail span { white-space: nowrap; }  /* 折り返しは項目の間だけ */
     .rank-total {
       font-size: 0.8rem; font-weight: 800; font-feature-settings: "tnum";
       color: var(--gold); letter-spacing: -0.3px; margin-top: 2px;
@@ -1563,7 +1586,7 @@
       <button class="dealer-indicator" data-dealer-for="north"><span class="di-wind">北</span><span class="di-oya"> · 親</span><span class="di-kicha">起</span></button>
       <div class="player-card" data-player-id="north">
         <span class="card-rank" id="rank-north"></span>
-        <div class="player-name" id="cardname-north" data-name-for="north" role="button" tabindex="0">プレイヤー4</div>
+        <div class="player-name" id="cardname-north" data-name-for="north" role="button" tabindex="0"><span class="pn-text">プレイヤー4</span></div>
         <div class="score" id="score-north">25,000</div>
         <div class="top-diff" id="diff-north"></div>
       </div>
@@ -1574,7 +1597,7 @@
       <button class="dealer-indicator" data-dealer-for="west"><span class="di-wind">西</span><span class="di-oya"> · 親</span><span class="di-kicha">起</span></button>
       <div class="player-card" data-player-id="west">
         <span class="card-rank" id="rank-west"></span>
-        <div class="player-name" id="cardname-west" data-name-for="west" role="button" tabindex="0">プレイヤー3</div>
+        <div class="player-name" id="cardname-west" data-name-for="west" role="button" tabindex="0"><span class="pn-text">プレイヤー3</span></div>
         <div class="score" id="score-west">25,000</div>
         <div class="top-diff" id="diff-west"></div>
       </div>
@@ -1584,6 +1607,7 @@
       <div class="center-inner" id="centerInfo" title="タップで修正">
         <span class="ci-kyoku" id="ciKyoku">東1局</span>
         <span class="ci-sub" id="ciSub"><span><span class="ci-num">0</span><span class="ci-unit">本場</span></span><span><span class="ci-unit">供託</span><span class="ci-num">0</span></span></span>
+        <span class="ci-warn" id="ciWarn"></span>
       </div>
     </div>
 
@@ -1592,7 +1616,7 @@
       <button class="dealer-indicator" data-dealer-for="east"><span class="di-wind">東</span><span class="di-oya"> · 親</span><span class="di-kicha">起</span></button>
       <div class="player-card" data-player-id="east">
         <span class="card-rank" id="rank-east"></span>
-        <div class="player-name" id="cardname-east" data-name-for="east" role="button" tabindex="0">プレイヤー1</div>
+        <div class="player-name" id="cardname-east" data-name-for="east" role="button" tabindex="0"><span class="pn-text">プレイヤー1</span></div>
         <div class="score" id="score-east">25,000</div>
         <div class="top-diff" id="diff-east"></div>
       </div>
@@ -1603,7 +1627,7 @@
       <button class="dealer-indicator" data-dealer-for="south"><span class="di-wind">南</span><span class="di-oya"> · 親</span><span class="di-kicha">起</span></button>
       <div class="player-card" data-player-id="south">
         <span class="card-rank" id="rank-south"></span>
-        <div class="player-name" id="cardname-south" data-name-for="south" role="button" tabindex="0">プレイヤー2</div>
+        <div class="player-name" id="cardname-south" data-name-for="south" role="button" tabindex="0"><span class="pn-text">プレイヤー2</span></div>
         <div class="score" id="score-south">25,000</div>
         <div class="top-diff" id="diff-south"></div>
       </div>
@@ -1636,7 +1660,7 @@
       <button class="btn btn-reset" id="resetBtn">↺ リセット</button>
     </div>
   </div>
-  <div class="footer-note">スワイプ: 点数移動　／　2タップ: ツモ</div>
+  <div class="footer-note">スワイプ: 点数移動　／　タップ: ツモ</div>
 
   <!-- 横画面用: 立直/流局（卓中央の左右に表示） -->
   <div id="landActions">
@@ -1740,6 +1764,7 @@
       <span class="score-big" id="adjDisplay">0</span>
       <span class="score-unit">点</span>
     </div>
+    <div class="total-note" id="adjTotalNote"></div>
     <!-- numpad -->
     <div class="numpad">
       <button class="numpad-btn" data-adj-num="1">1</button>
@@ -1801,10 +1826,10 @@
     <div class="modal-label">プレイヤー名</div>
     <div class="name-hint" id="nameHint">右端のハンドルを長押しして上下に動かすと、席を入れ替えできます</div>
     <div id="nameFields">
-      <div class="name-row" data-name-id="east"><span class="name-wind">東</span><input id="name-east" type="text" value="プレイヤー1" maxlength="8" placeholder="プレイヤー1" autocomplete="off"><span class="name-grip" aria-label="ドラッグして席替え"><svg width="14" height="20" viewBox="0 0 14 20"><g fill="currentColor"><circle cx="4" cy="4" r="1.7"/><circle cx="10" cy="4" r="1.7"/><circle cx="4" cy="10" r="1.7"/><circle cx="10" cy="10" r="1.7"/><circle cx="4" cy="16" r="1.7"/><circle cx="10" cy="16" r="1.7"/></g></svg></span></div>
-      <div class="name-row" data-name-id="south"><span class="name-wind">南</span><input id="name-south" type="text" value="プレイヤー2" maxlength="8" placeholder="プレイヤー2" autocomplete="off"><span class="name-grip" aria-label="ドラッグして席替え"><svg width="14" height="20" viewBox="0 0 14 20"><g fill="currentColor"><circle cx="4" cy="4" r="1.7"/><circle cx="10" cy="4" r="1.7"/><circle cx="4" cy="10" r="1.7"/><circle cx="10" cy="10" r="1.7"/><circle cx="4" cy="16" r="1.7"/><circle cx="10" cy="16" r="1.7"/></g></svg></span></div>
-      <div class="name-row" data-name-id="west"><span class="name-wind">西</span><input id="name-west" type="text" value="プレイヤー3" maxlength="8" placeholder="プレイヤー3" autocomplete="off"><span class="name-grip" aria-label="ドラッグして席替え"><svg width="14" height="20" viewBox="0 0 14 20"><g fill="currentColor"><circle cx="4" cy="4" r="1.7"/><circle cx="10" cy="4" r="1.7"/><circle cx="4" cy="10" r="1.7"/><circle cx="10" cy="10" r="1.7"/><circle cx="4" cy="16" r="1.7"/><circle cx="10" cy="16" r="1.7"/></g></svg></span></div>
-      <div class="name-row" data-name-id="north"><span class="name-wind">北</span><input id="name-north" type="text" value="プレイヤー4" maxlength="8" placeholder="プレイヤー4" autocomplete="off"><span class="name-grip" aria-label="ドラッグして席替え"><svg width="14" height="20" viewBox="0 0 14 20"><g fill="currentColor"><circle cx="4" cy="4" r="1.7"/><circle cx="10" cy="4" r="1.7"/><circle cx="4" cy="10" r="1.7"/><circle cx="10" cy="10" r="1.7"/><circle cx="4" cy="16" r="1.7"/><circle cx="10" cy="16" r="1.7"/></g></svg></span></div>
+      <div class="name-row" data-name-id="east"><span class="name-wind">東</span><input id="name-east" type="text" value="プレイヤー1" maxlength="7" placeholder="プレイヤー1" autocomplete="off"><span class="name-grip" aria-label="ドラッグして席替え"><svg width="14" height="20" viewBox="0 0 14 20"><g fill="currentColor"><circle cx="4" cy="4" r="1.7"/><circle cx="10" cy="4" r="1.7"/><circle cx="4" cy="10" r="1.7"/><circle cx="10" cy="10" r="1.7"/><circle cx="4" cy="16" r="1.7"/><circle cx="10" cy="16" r="1.7"/></g></svg></span></div>
+      <div class="name-row" data-name-id="south"><span class="name-wind">南</span><input id="name-south" type="text" value="プレイヤー2" maxlength="7" placeholder="プレイヤー2" autocomplete="off"><span class="name-grip" aria-label="ドラッグして席替え"><svg width="14" height="20" viewBox="0 0 14 20"><g fill="currentColor"><circle cx="4" cy="4" r="1.7"/><circle cx="10" cy="4" r="1.7"/><circle cx="4" cy="10" r="1.7"/><circle cx="10" cy="10" r="1.7"/><circle cx="4" cy="16" r="1.7"/><circle cx="10" cy="16" r="1.7"/></g></svg></span></div>
+      <div class="name-row" data-name-id="west"><span class="name-wind">西</span><input id="name-west" type="text" value="プレイヤー3" maxlength="7" placeholder="プレイヤー3" autocomplete="off"><span class="name-grip" aria-label="ドラッグして席替え"><svg width="14" height="20" viewBox="0 0 14 20"><g fill="currentColor"><circle cx="4" cy="4" r="1.7"/><circle cx="10" cy="4" r="1.7"/><circle cx="4" cy="10" r="1.7"/><circle cx="10" cy="10" r="1.7"/><circle cx="4" cy="16" r="1.7"/><circle cx="10" cy="16" r="1.7"/></g></svg></span></div>
+      <div class="name-row" data-name-id="north"><span class="name-wind">北</span><input id="name-north" type="text" value="プレイヤー4" maxlength="7" placeholder="プレイヤー4" autocomplete="off"><span class="name-grip" aria-label="ドラッグして席替え"><svg width="14" height="20" viewBox="0 0 14 20"><g fill="currentColor"><circle cx="4" cy="4" r="1.7"/><circle cx="10" cy="4" r="1.7"/><circle cx="4" cy="10" r="1.7"/><circle cx="10" cy="10" r="1.7"/><circle cx="4" cy="16" r="1.7"/><circle cx="10" cy="16" r="1.7"/></g></svg></span></div>
     </div>
     <div class="modal-actions">
       <button class="modal-btn cancel"  id="nameResetBtn">初期化</button>
@@ -1836,6 +1861,7 @@
       <button class="ie-btn" data-ie="kyotaku" data-d="1">＋</button>
     </div>
     <div class="help-note">局を変更すると親も連動します。本場・供託の修正は点数を動かしません。</div>
+    <div class="total-note off" id="ieTotalNote" style="margin:10px 0 0;"></div>
     <div class="modal-actions" style="margin-top:10px;">
       <button class="modal-btn confirm" id="ieCloseBtn">閉じる</button>
     </div>
@@ -1908,16 +1934,16 @@
     <div class="help-section">
       <div class="help-section-title">ツモ（自摸）</div>
       <div class="help-row">
-        <span class="help-op">2タップ</span>
-        <span class="help-desc">プレイヤーを2回素早くタップしてツモ点数を入力</span>
+        <span class="help-op">タップ</span>
+        <span class="help-desc">プレイヤーを1回タップしてツモ点数を入力</span>
       </div>
     </div>
 
     <div class="help-section">
       <div class="help-section-title">点数調整</div>
       <div class="help-row">
-        <span class="help-op">タップ</span>
-        <span class="help-desc">プレイヤーをタップして任意の点数を加算 / 減算</span>
+        <span class="help-op">2タップ</span>
+        <span class="help-desc">プレイヤーを2回素早くタップして任意の点数を加算 / 減算<br>場の合計がずれるときは、適用する前に確認します</span>
       </div>
     </div>
 
@@ -1929,7 +1955,7 @@
       </div>
       <div class="help-row">
         <span class="help-op">席替え</span>
-        <span class="help-desc">編集モーダル右端のハンドルを長押し→上下にドラッグで<br>別の席と名前を入れ替え（再入力なしで席替え）</span>
+        <span class="help-desc">編集モーダル右端のハンドルを長押し→上下にドラッグで<br>別の席と名前を入れ替え（対局開始前のみ）</span>
       </div>
     </div>
 
@@ -1937,7 +1963,7 @@
       <div class="help-section-title">親（東家）と自風</div>
       <div class="help-row">
         <span class="help-op">風ラベル</span>
-        <span class="help-desc">各プレイヤー上の風ラベルをタップで親に設定<br>親＝東家となり、局が進むと全員の自風（東南西北）が自動で回る</span>
+        <span class="help-desc">対局開始前に、各プレイヤー上の風ラベルをタップで親に設定<br>親＝東家となり、局が進むと全員の自風（東南西北）が自動で回る<br>試合中は変えられません（局の修正は中央パネルから）</span>
       </div>
       <div class="help-row">
         <span class="help-op">起</span>
@@ -1973,7 +1999,7 @@
       <div class="help-section-title">局・本場・供託（中央パネル）</div>
       <div class="help-row">
         <span class="help-op">中央パネル</span>
-        <span class="help-desc">局（東1局〜）・本場・供託本数を常時表示<br>和了・流局で自動進行。タップで手動修正</span>
+        <span class="help-desc">局（東1局〜）・本場・供託本数を常時表示<br>和了・流局で自動進行。タップで手動修正<br>場の合計がずれている間は「合計 −1,000」のように赤く表示</span>
       </div>
     </div>
 
@@ -2361,7 +2387,7 @@
   function snapshot() {
     return {
       scores: Object.fromEntries(IDS.map(id => [id, players[id].score])),
-      dealerId, kyoku, honbaGame, kyotaku,
+      dealerId, kiichaId, kyoku, honbaGame, kyotaku,
       riichiIds: riichiIds.slice(),
       /* undo/redo時に点数ログの取消状態も同期する（有効エントリ数を保持） */
       logLen: lsGet(LS_TRANSFER).filter(e => !e.undone).length,
@@ -2380,6 +2406,7 @@
     if (s.scores) {
       for (const id of IDS) players[id].score = s.scores[id];
       dealerId = s.dealerId; kyoku = s.kyoku;
+      if (s.kiichaId) kiichaId = s.kiichaId;   /* リセットの取り消しで起家も戻す（試合中は手で直せないため） */
       honbaGame = s.honbaGame; kyotaku = s.kyotaku;
       riichiIds = (s.riichiIds || []).slice();
       localStorage.setItem(LS_DEALER, dealerId);
@@ -2401,6 +2428,7 @@
 
   /* ── 対局状態の永続化（リロード対策）────────────── */
   function saveLive() {
+    renderMatchState();
     lsSet(LS_LIVE, {
       scores: Object.fromEntries(YONMA_IDS.map(id => [id, players[id].score])),
       dealerId, kiichaId, kyoku, honbaGame, kyotaku,
@@ -2552,11 +2580,14 @@
   /* ── Swipe state ────────────────────────────────── */
   let swipeOrigin = null, swiping = false;
   const SWIPE_MIN = 30;
-  let lastTapTime = 0, lastTapPid = null;
-  const DTAP_MS = 300;
-
-  /* ── ③ Single-tap timer ─────────────────────────── */
-  let singleTapTimer = null;
+  /* 1タップ=ツモ / 2タップ=点数調整。1タップは2回目が来ないか DTAP_MS だけ待ってから開く。
+     長いとツモがもたつき、短いと2タップがツモに化ける */
+  const DTAP_MS = 250;
+  /* 遅れて来た2回目のタップが、開いた直後のツモ画面のボタンに当たるのを防ぐ */
+  const TAP_GUARD_MS = 250;
+  let singleTapTimer = null, pendingTapPid = null;  /* 1回目のタップ後、2回目を待っている間だけ入る */
+  let secondTapPid = null;                          /* 今の指が2回目のタップなら、その席 */
+  let tapOpenedAt = 0;
 
   /* ── ④ Long press state ─────────────────────────── */
   let longPressTimer = null, lpActive = false;
@@ -2595,7 +2626,20 @@
   /* ── プレイヤー名（表示はカード、編集はモーダル）──── */
   function renderNames() {
     for (const id of YONMA_IDS) {
-      if (cardNameEls[id]) cardNameEls[id].textContent = getName(id);
+      if (cardNameEls[id]) cardNameEls[id].querySelector('.pn-text').textContent = getName(id);
+    }
+    fitNames();
+  }
+  /* 名前がカード幅に入らないときだけ、文字間隔 → 文字サイズ（最小80%）の順に詰める。
+     7文字を最後まで見せるため。それでも入らなければ CSS の「…」に任せる */
+  function fitNames() {
+    for (const id of YONMA_IDS) {
+      const box = cardNameEls[id], tx = box.querySelector('.pn-text');
+      const over = () => tx.scrollWidth > tx.clientWidth;
+      box.classList.remove('tight'); tx.style.fontSize = '';
+      if (!over()) continue;
+      box.classList.add('tight');
+      if (over()) tx.style.fontSize = Math.max(0.8, (tx.clientWidth - 1) / tx.scrollWidth).toFixed(3) + 'em';
     }
   }
   function openNameModal(focusId) {
@@ -2609,6 +2653,9 @@
       const w = windForPlayer(id);
       if (w) wEl.textContent = w;
     }
+    document.getElementById('nameHint').textContent = isMatchInProgress()
+      ? '試合中は席の入れ替えはできません（名前の変更はできます）'
+      : '右端のハンドルを長押しして上下に動かすと、席を入れ替えできます';
     document.getElementById('nameModal').classList.add('show');
     if (focusId && nameEls[focusId]) {
       const inp = nameEls[focusId];
@@ -2740,35 +2787,43 @@
   /* ── 初回コーチマーク（操作デモ） ────────────────── */
   const COACH_STEPS = [
     { anim: 'anim-swipe', title: 'スワイプで点数移動', text: '支払う人のカードを押したまま\n相手の方向へ動かして離す' },
-    { anim: 'anim-dtap',  title: '2回タップでツモ',   text: '和了した人のカードを\n素早く2回タップ' },
-    { anim: 'anim-tap',   title: 'タップで点数調整',   text: 'カードを1回タップで加算・減算\nカード上の方角ラベルをタップで親を設定' },
+    { anim: 'anim-tap',   title: 'タップでツモ',       text: '和了した人のカードを\n1回タップ' },
+    { anim: 'anim-dtap',  title: '2回タップで点数調整', text: '素早く2回タップで加算・減算\n親は対局開始前に、方角ラベルをタップで設定' },
   ];
-  let coachStep = 0;
+  /* 旧版（1タップ=調整 / 2タップ=ツモ）を使っていた人に、更新後1回だけ出す案内 */
+  const COACH_UPDATE_STEPS = [
+    { anim: 'anim-tap',   title: '操作が変わりました',   text: 'ツモの入力は\n1回タップになりました' },
+    { anim: 'anim-dtap',  title: '点数調整は2回タップ', text: '加算・減算・チョンボは\nカードを素早く2回タップ' },
+  ];
+  const TUTORIAL_VER = '2';   /* '1' = 旧操作の案内を見終えた人 */
+  let coachStep = 0, coachSteps = COACH_STEPS;
   function renderCoach() {
-    const st = COACH_STEPS[coachStep];
+    const st = coachSteps[coachStep];
     document.getElementById('coachDemo').className = 'coach-demo ' + st.anim;
     document.getElementById('coachTitle').textContent = st.title;
     document.getElementById('coachText').textContent = st.text;
     const dots = document.getElementById('coachDots');
     dots.innerHTML = '';
-    COACH_STEPS.forEach((_, i) => {
+    coachSteps.forEach((_, i) => {
       const d = document.createElement('span');
       d.className = 'coach-dot' + (i === coachStep ? ' on' : '');
       dots.appendChild(d);
     });
-    document.getElementById('coachNextBtn').textContent = coachStep === COACH_STEPS.length - 1 ? 'はじめる' : '次へ';
+    document.getElementById('coachNextBtn').textContent = coachStep === coachSteps.length - 1 ? 'はじめる' : '次へ';
   }
-  function openCoach() {
-    coachStep = 0; renderCoach();
+  function openCoach(steps = COACH_STEPS) {
+    coachSteps = steps; coachStep = 0; renderCoach();
     document.getElementById('coachOverlay').classList.add('show');
   }
   function closeCoach() {
     document.getElementById('coachOverlay').classList.remove('show');
-    localStorage.setItem(LS_TUTORIAL, '1');
+    localStorage.setItem(LS_TUTORIAL, TUTORIAL_VER);
   }
 
   function showTutorialIfNeeded() {
-    if (!localStorage.getItem(LS_TUTORIAL)) setTimeout(openCoach, 500);
+    const seen = localStorage.getItem(LS_TUTORIAL);
+    if (seen === TUTORIAL_VER) return;
+    setTimeout(() => openCoach(seen ? COACH_UPDATE_STEPS : COACH_STEPS), 500);
   }
 
   /* ── Numpad helpers ─────────────────────────────── */
@@ -2822,13 +2877,18 @@
   }
 
   /* ── Adjust modal numpad ────────────────────────── */
-  function handleAdjNum(n) {
-    adjInput = appendNum(adjInput, n);
+  function handleAdjNum(n) { adjInput = appendNum(adjInput, n); renderAdjust(); }
+  function handleAdjBS()   { adjInput = backspace(adjInput);    renderAdjust(); }
+  function adjDelta() { const a = parseInt(adjInput, 10) || 0; return adjSign === '+' ? a : -a; }
+  /* 入力額と、適用した場合の場の合計（供託込み）を表示 */
+  function renderAdjust() {
     document.getElementById('adjDisplay').textContent = fmt(adjInput);
-  }
-  function handleAdjBS() {
-    adjInput = backspace(adjInput);
-    document.getElementById('adjDisplay').textContent = fmt(adjInput);
+    document.getElementById('adjPlusBtn').classList.toggle('active', adjSign === '+');
+    document.getElementById('adjMinusBtn').classList.toggle('active', adjSign === '-');
+    const diff = totalDiff() + adjDelta(), note = document.getElementById('adjTotalNote');
+    note.textContent = `調整後の場の合計 ${(expectedTotal() + diff).toLocaleString()}点`
+      + (diff ? `（${Math.abs(diff).toLocaleString()}点 ${diff < 0 ? '不足' : '超過'}）` : '');
+    note.classList.toggle('off', diff !== 0);
   }
 
   /* ── Tsumo display ──────────────────────────────── */
@@ -2929,10 +2989,29 @@
       card.classList.toggle('is-dealer', card.dataset.playerId === dealerId);
     });
   }
+  /* 試合中か。今の状態だけで決めるので、開き直しても効き、「戻る」で開始時点まで戻せば外れる */
+  function isMatchInProgress() {
+    return kyoku > 0 || honbaGame > 0 || kyotaku > 0 || riichiIds.length > 0
+        || IDS.some(id => players[id].score !== START_SCORE);
+  }
+  /* 場の合計（供託込み）のずれ。0 なら正しい */
+  function expectedTotal() { return IDS.length * START_SCORE; }
+  function totalDiff() {
+    return IDS.reduce((s, id) => s + players[id].score, 0) + kyotaku * 1000 - expectedTotal();
+  }
+  function signed(n) { return (n > 0 ? '+' : '−') + Math.abs(n).toLocaleString(); }
+  /* 点数・局・供託が変わるたびに呼ぶ（saveLive から）: 親と席順のロック表示、合計ずれの警告 */
+  function renderMatchState() {
+    document.body.classList.toggle('in-match', isMatchInProgress());
+    const diff = totalDiff(), warn = document.getElementById('ciWarn');
+    warn.textContent = diff ? `合計 ${signed(diff)}` : '';
+    warn.classList.toggle('show', diff !== 0);
+  }
   function setDealer(id) {
     if (!IDS.includes(id)) return;
+    if (isMatchInProgress()) { showToast('試合中は親を変えられません', true); return; }
     dealerId = id;
-    if (kyoku === 0 && honbaGame === 0) kiichaId = id;  /* 開局前の親設定は起家の変更とみなす */
+    kiichaId = id;   /* 開局前の親設定は起家の変更とみなす */
     localStorage.setItem(LS_DEALER, id);
     renderDealerBadges(); renderCenterInfo(); saveLive();
     if (modal.classList.contains('show')) {
@@ -3182,13 +3261,21 @@
     adjInput = '0'; adjSign = '+';
     document.getElementById('adjLabel').textContent = `${getName(pid)}の点数を調整`;
     document.getElementById('adjCurrentScore').textContent = players[pid].score.toLocaleString();
-    document.getElementById('adjDisplay').textContent = '0';
-    document.getElementById('adjPlusBtn').classList.add('active');
-    document.getElementById('adjMinusBtn').classList.remove('active');
+    renderAdjust();
     document.getElementById('adjustModal').classList.add('show');
   }
   function closeAdjustModal() {
     document.getElementById('adjustModal').classList.remove('show');
+  }
+  /* 「適用」: 場の合計がずれる調整だけ、先に確認する（2回に分けて直す人がいるので禁止はしない） */
+  async function confirmAdjust() {
+    if (adjDelta() !== 0) {
+      const diff = totalDiff() + adjDelta();
+      if (diff !== 0 && !(await appConfirm(
+        `場の合計が ${Math.abs(diff).toLocaleString()}点 ${diff < 0 ? '足りなく' : '多く'}なります。\nこのまま適用しますか？\n\n2人の間で点数を動かすときは、\nスワイプなら合計はずれません。`,
+        '適用する', '戻る'))) return;
+    }
+    if (doAdjust()) closeAdjustModal();
   }
   function doAdjust() {
     if (!document.getElementById('adjustModal').classList.contains('show')) return false;  /* 二重送信ガード */
@@ -3521,6 +3608,7 @@
     undoStack.length = 0; redoStack.length = 0;
     syncBtns(); renderScores(); saveLive();
     document.querySelector('.grid').classList.toggle('sanma', enabled);
+    fitNames();
     /* 風表示は renderDealerBadges が親基準で動的に描画（三麻は東・南・西の3人） */
     document.getElementById('btnYonma').classList.toggle('active', !enabled);
     document.getElementById('btnSanma').classList.toggle('active',  enabled);
@@ -3535,12 +3623,14 @@
     const s = Number.isInteger(r) ? String(r) : r.toFixed(1);
     return (r >= 0 ? '+' : '') + s;
   }
-  function openGameEndModal() {
+  async function openGameEndModal() {
     /* 供託込みで合計を先に検証（不一致時に供託だけ動いてしまうのを防ぐ） */
-    const total         = IDS.reduce((s, id) => s + players[id].score, 0) + kyotaku * 1000;
-    const expectedTotal = IDS.length * START_SCORE;
-    if (total !== expectedTotal) {
-      showToast(`供託込み合計 ${total.toLocaleString()}点 — ${expectedTotal.toLocaleString()}点でないと計算できません`, true, 3500);
+    const diff = totalDiff();
+    if (diff !== 0) {
+      const abs = Math.abs(diff).toLocaleString();
+      if (await appConfirm(
+        `場の合計が ${abs}点 ${diff < 0 ? '足りない' : '多い'}ため、集計できません。\n（供託込み ${(expectedTotal() + diff).toLocaleString()}点 / 正しくは ${expectedTotal().toLocaleString()}点）\n\n直す人のカードを2回タップして、\n${abs}点を${diff < 0 ? '加算' : '減算'}してください。`,
+        '履歴を見る', '閉じる')) { setHistTab('transfer'); openHistModal(); }
       return;
     }
     /* 残留供託は1位に付与（トップ取り） */
@@ -3579,14 +3669,14 @@
       const totStr = fmtPt(r.totalPoint);
       const okaStr = fmtPt(r.oka);
       const detail = r.oka !== 0
-        ? `素点 ${rawStr}　ウマ ${umaStr}　オカ ${okaStr}`
-        : `素点 ${rawStr}　ウマ ${umaStr}`;
+        ? [`素点 ${rawStr}`, `ウマ ${umaStr}`, `オカ ${okaStr}`]
+        : [`素点 ${rawStr}`, `ウマ ${umaStr}`];
       row.innerHTML = `
         <span class="rank-badge rank-${r.rank}">${r.rank}</span>
         <span class="rank-pname">${esc(r.name)}</span>
         <div class="rank-scores">
           <div class="rank-score">${r.finalScore.toLocaleString()}</div>
-          <div class="rank-detail">${detail}</div>
+          <div class="rank-detail">${detail.map(d => `<span>${d}</span>`).join('')}</div>
           <div class="rank-total">計 ${totStr}</div>
         </div>`;
       rankingList.appendChild(row);
@@ -3885,7 +3975,9 @@
   }
   function swipeStart(e, pid) {
     if (swiping) return;                                 /* 2本目の指は無視（卓中央での同時タッチ対策） */
-    if (singleTapTimer) { clearTimeout(singleTapTimer); singleTapTimer = null; }  /* タップ→即スワイプで調整モーダルが被るのを防ぐ */
+    /* 待ち時間内に同じ席へ触れたら2回目のタップ。タイマーを止めるので、タップ→即スワイプでツモ画面が被ることもない */
+    secondTapPid = (singleTapTimer && pendingTapPid === pid) ? pid : null;
+    clearSingleTap();
     if (themePopover.classList.contains('show')) toggleThemePopover(false);  /* touchstartはclickを合成しないため明示的に閉じる */
     swiping = true;
     const p = e.changedTouches ? e.changedTouches[0] : e;
@@ -3948,29 +4040,30 @@
     swiping = false; swipeOrigin = null;
   }
 
-  /* ── ③ Tap handling: single vs double ───────────── */
+  /* ── ③ Tap handling: 1タップ=ツモ / 2タップ=点数調整 ── */
+  function clearSingleTap() {
+    if (singleTapTimer) clearTimeout(singleTapTimer);
+    singleTapTimer = null; pendingTapPid = null;
+  }
   function handleTap(pid) {
-    const now = Date.now();
-    if (lastTapPid === pid && now - lastTapTime < DTAP_MS) {
-      /* double-tap → tsumo */
-      if (singleTapTimer) { clearTimeout(singleTapTimer); singleTapTimer = null; }
+    if (secondTapPid === pid) {
+      secondTapPid = null;
       const card = getCard(pid);
       if (card) {
         card.classList.add('dtap-pulse');
         card.addEventListener('animationend', () => card.classList.remove('dtap-pulse'), { once: true });
       }
-      openTsumoModal(pid);
-      lastTapTime = 0; lastTapPid = null;
-    } else {
-      if (singleTapTimer) clearTimeout(singleTapTimer);  /* 旧タイマーの取り残しで調整モーダルが二重に開くのを防ぐ */
-      lastTapTime = now; lastTapPid = pid;
-      /* wait to see if a second tap comes */
-      singleTapTimer = setTimeout(() => {
-        singleTapTimer = null;
-        lastTapTime = 0; lastTapPid = null;
-        openAdjustModal(pid);
-      }, DTAP_MS + 50);
+      openAdjustModal(pid);
+      return;
     }
+    clearSingleTap();
+    pendingTapPid = pid;
+    singleTapTimer = setTimeout(() => {
+      clearSingleTap();
+      if (document.querySelector('.modal-overlay.show')) return;  /* 待っている間に別の画面が開いていたら重ねない */
+      tapOpenedAt = Date.now();
+      openTsumoModal(pid);
+    }, DTAP_MS);
   }
 
   /* ── Init ───────────────────────────────────────── */
@@ -4043,6 +4136,9 @@
     document.getElementById('confirmBtn').addEventListener('click', () => { if ((mode === 'ron' ? doRon() : doTsumo())) closeModal(); });
     document.getElementById('cancelBtn').addEventListener('click', closeModal);
     modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+    modal.addEventListener('click', e => {
+      if (Date.now() - tapOpenedAt < TAP_GUARD_MS) { e.stopPropagation(); e.preventDefault(); }
+    }, true);
 
     /* ③ Adjust modal */
     document.querySelectorAll('[data-adj-num]').forEach(btn => {
@@ -4051,21 +4147,12 @@
     document.getElementById('adjBS').addEventListener('click', handleAdjBS);
     document.querySelectorAll('.adj-pre').forEach(btn => {
       btn.addEventListener('click', () => {
-        adjInput = btn.dataset.val;
-        document.getElementById('adjDisplay').textContent = fmt(adjInput);
+        adjInput = btn.dataset.val; renderAdjust();
       });
     });
-    document.getElementById('adjPlusBtn').addEventListener('click', () => {
-      adjSign = '+';
-      document.getElementById('adjPlusBtn').classList.add('active');
-      document.getElementById('adjMinusBtn').classList.remove('active');
-    });
-    document.getElementById('adjMinusBtn').addEventListener('click', () => {
-      adjSign = '-';
-      document.getElementById('adjMinusBtn').classList.add('active');
-      document.getElementById('adjPlusBtn').classList.remove('active');
-    });
-    document.getElementById('adjConfirmBtn').addEventListener('click', () => { if (doAdjust()) closeAdjustModal(); });
+    document.getElementById('adjPlusBtn').addEventListener('click',  () => { adjSign = '+'; renderAdjust(); });
+    document.getElementById('adjMinusBtn').addEventListener('click', () => { adjSign = '-'; renderAdjust(); });
+    document.getElementById('adjConfirmBtn').addEventListener('click', confirmAdjust);
     document.getElementById('adjCancelBtn').addEventListener('click', closeAdjustModal);
     document.getElementById('adjustModal').addEventListener('click', e => {
       if (e.target === document.getElementById('adjustModal')) closeAdjustModal();
@@ -4108,6 +4195,9 @@
       document.getElementById('ieKyoku').textContent   = kyokuName();
       document.getElementById('ieHonba').textContent   = honbaGame;
       document.getElementById('ieKyotaku').textContent = kyotaku;
+      const diff = totalDiff();
+      document.getElementById('ieTotalNote').textContent = diff
+        ? `場の合計が ${Math.abs(diff).toLocaleString()}点 ${diff < 0 ? '足りません' : '多くなっています'}（供託込み）` : '';
     }
     let ieDirty = false;  /* モーダル1回の編集セッションにつき undo 1ステップ */
     document.getElementById('centerInfo').addEventListener('click', () => {
@@ -4161,7 +4251,7 @@
 
     /* コーチマーク（操作デモ） */
     document.getElementById('coachNextBtn').addEventListener('click', () => {
-      if (coachStep < COACH_STEPS.length - 1) { coachStep++; renderCoach(); }
+      if (coachStep < coachSteps.length - 1) { coachStep++; renderCoach(); }
       else closeCoach();
     });
     document.getElementById('coachSkipBtn').addEventListener('click', closeCoach);
@@ -4224,6 +4314,8 @@
       nameEls[id].addEventListener('input', () => { saveNames(); renderNames(); });
     }
     renderNames();
+    window.addEventListener('resize', fitNames);   /* 縦横の切り替えで幅が変わる */
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitNames);
 
     /* 名前編集モーダル: グリップをホールド→上下ドラッグで席入れ替え（席替え） */
     (function setupNameRowDrag() {
@@ -4245,6 +4337,7 @@
         grip.addEventListener('pointerdown', e => {
           if (e.button !== undefined && e.button > 0) return;
           e.preventDefault();
+          if (isMatchInProgress()) { showToast('試合中は席を入れ替えられません', true); return; }
           rowDrag = { row, srcId: row.dataset.nameId };
           row.classList.add('row-dragging');
           try { grip.setPointerCapture(e.pointerId); } catch (_) {}

@@ -39,7 +39,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   /* チュートリアル抑止 + 名前設定 */
   await page.evaluateOnNewDocument(() => {
-    localStorage.setItem('mahjong_tutorial_shown', '1');
+    localStorage.setItem('mahjong_tutorial_shown', '2');
     localStorage.setItem('mahjong_player_names', JSON.stringify({
       east: 'あきら', south: 'はるか', west: 'けんた', north: 'みさき',
     }));
@@ -95,10 +95,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await page.mouse.click(ok.x, ok.y);
   await sleep(1500);   /* フロート表示・順位バッジ更新・トースト */
 
-  /* シーン3: 2タップでツモ */
+  /* シーン3: 1タップでツモ */
   const north = await rect('[data-player-id="north"]');
-  await page.mouse.click(north.x, north.y);
-  await sleep(120);
   await page.mouse.click(north.x, north.y);
   await sleep(1300);
   const cancel = await rect('#cancelBtn');

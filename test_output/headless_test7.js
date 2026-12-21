@@ -19,7 +19,7 @@ const tick = (ms = 30) => new Promise(r => setTimeout(r, ms));
 console.log('--- 同点タイブレーク（起家=東家に近い席順が上位）---');
 // east と west が同点(30000)。east(起家)が上位、west が下位になるべき。south/north で合計100000に調整
 let w = boot({
-  mahjong_tutorial_shown: '1',
+  mahjong_tutorial_shown: '2',
   mahjong_live_state: JSON.stringify({ scores: { east: 30000, west: 30000, south: 25000, north: 15000 }, dealerId: 'east', kyoku: 7, honbaGame: 0, kyotaku: 0 }),
 });
 let d = w.document;
@@ -34,7 +34,7 @@ t('1位は east(プレイヤー1)', names[0] === 'プレイヤー1');
 t('2位は west(プレイヤー3)（同点だが席順下）', names[1] === 'プレイヤー3');
 
 console.log('--- 東風戦: 東4(kyoku=4)で精算提案 ---');
-w = boot({ mahjong_tutorial_shown: '1', mahjong_game_length: 'tonpu' });
+w = boot({ mahjong_tutorial_shown: '2', mahjong_game_length: 'tonpu' });
 d = w.document;
 t('東風セグがactive', d.querySelector('.set-seg-btn[data-length="tonpu"]').classList.contains('active'));
 t('半荘セグはoff', !d.querySelector('.set-seg-btn[data-length="hanchan"]').classList.contains('active'));
@@ -45,7 +45,7 @@ w.confirm = () => { confirmCalled = true; return false; };
 // appConfirm はカスタムダイアログなので confirmModal の表示で検出する。
 // kyoku を東4終了相当(4)にしてから ryuukyoku で advance→kyoku=4, checkEndSuggest
 // 直接 live_state で kyoku=3(東4) にし、親ノーテン流局で kyoku=4へ
-w = boot({ mahjong_tutorial_shown: '1', mahjong_game_length: 'tonpu',
+w = boot({ mahjong_tutorial_shown: '2', mahjong_game_length: 'tonpu',
   mahjong_live_state: JSON.stringify({ scores: { east:25000, south:25000, west:25000, north:25000 }, dealerId:'north', kyoku: 3, honbaGame:0, kyotaku:0 }) });
 d = w.document;
 d.getElementById('ryuukyokuBtn').click(); // 全員ノーテンで確定→親流れ kyoku=4
@@ -55,7 +55,7 @@ t('東風戦: 東4終了で精算確認ダイアログ', d.getElementById('confi
 d.getElementById('confirmNoBtn').click();
 
 console.log('--- 半荘戦: 東4(kyoku=4)では精算提案しない ---');
-w = boot({ mahjong_tutorial_shown: '1', mahjong_game_length: 'hanchan',
+w = boot({ mahjong_tutorial_shown: '2', mahjong_game_length: 'hanchan',
   mahjong_live_state: JSON.stringify({ scores: { east:25000, south:25000, west:25000, north:25000 }, dealerId:'north', kyoku: 3, honbaGame:0, kyotaku:0 }) });
 d = w.document;
 d.getElementById('ryuukyokuBtn').click();
@@ -64,7 +64,7 @@ await tick(600);
 t('半荘戦: 東4終了では精算提案なし', !d.getElementById('confirmModal').classList.contains('show'));
 
 console.log('--- メンバープリセット: 保存・呼出・削除 ---');
-w = boot({ mahjong_tutorial_shown: '1' });
+w = boot({ mahjong_tutorial_shown: '2' });
 d = w.document;
 // 名前を変更
 d.getElementById('name-east').value = 'たろう';
@@ -93,7 +93,7 @@ t('削除でプリセットが空に', JSON.parse(w.localStorage.getItem('mahjon
 t('一覧が空表示に', !!d.querySelector('#presetList .preset-empty'));
 
 console.log('--- サイコロ（3Dキューブ）---');
-w = boot({ mahjong_tutorial_shown: '1' });
+w = boot({ mahjong_tutorial_shown: '2' });
 d = w.document;
 d.getElementById('diceBtn').click();
 t('サイコロモーダルが開く', d.getElementById('diceModal').classList.contains('show'));
@@ -119,7 +119,7 @@ d.getElementById('diceCloseBtn').click();
 t('閉じるで非表示', !d.getElementById('diceModal').classList.contains('show'));
 
 console.log('--- 長押し点差表示 ---');
-w = boot({ mahjong_tutorial_shown: '1',
+w = boot({ mahjong_tutorial_shown: '2',
   mahjong_live_state: JSON.stringify({ scores: { east: 30000, south: 25000, west: 20000, north: 25000 }, dealerId: 'east', kyoku: 0, honbaGame: 0, kyotaku: 0 }) });
 d = w.document;
 const eastCard = d.querySelector('[data-player-id="east"]');
@@ -150,7 +150,7 @@ await tick();
 t('横用流局ボタンで流局モーダルが開く', d.getElementById('ryuukyokuModal').classList.contains('show'));
 
 console.log('--- プレイヤー名 編集モーダル ---');
-w = boot({ mahjong_tutorial_shown: '1', mahjong_player_names: JSON.stringify({ east: 'あきら', south: 'はるか', west: 'けんた', north: 'みさき' }) });
+w = boot({ mahjong_tutorial_shown: '2', mahjong_player_names: JSON.stringify({ east: 'あきら', south: 'はるか', west: 'けんた', north: 'みさき' }) });
 d = w.document;
 t('カード名は表示専用div（inputではない）', d.getElementById('cardname-east').tagName === 'DIV');
 t('カードに保存名が表示される', d.getElementById('cardname-east').textContent === 'あきら');

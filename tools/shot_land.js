@@ -15,7 +15,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await page.setViewport({ width: 852, height: 393, deviceScaleFactor: 2 });
   await page.evaluateOnNewDocument((th, sanma) => {
     localStorage.clear();
-    localStorage.setItem('mahjong_tutorial_shown', '1');
+    localStorage.setItem('mahjong_tutorial_shown', '2');
     localStorage.setItem('mahjong_theme', th);
     if (sanma) localStorage.setItem('mahjong_rule_mode', 'sanma');
     localStorage.setItem('mahjong_player_names', JSON.stringify({ east: 'あきら', south: 'はるか', west: 'けんた', north: 'みさき' }));

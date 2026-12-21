@@ -20,7 +20,7 @@ function boot(seed) {
 }
 
 console.log('--- デフォルト: 順位・点差は非表示 ---');
-let w = boot({ mahjong_tutorial_shown: '1' });
+let w = boot({ mahjong_tutorial_shown: '2' });
 let d = w.document;
 t('body に show-rank なし', !d.body.classList.contains('show-rank'));
 t('body に show-diff なし', !d.body.classList.contains('show-diff'));
@@ -42,7 +42,7 @@ d.getElementById('settingsCloseBtn').click();
 t('閉じるボタンで閉じる', !d.getElementById('settingsModal').classList.contains('show'));
 
 console.log('--- 再起動で設定復元 ---');
-const w2 = boot({ mahjong_tutorial_shown: '1', mahjong_settings: JSON.stringify({ showRank: true, showDiff: false }) });
+const w2 = boot({ mahjong_tutorial_shown: '2', mahjong_settings: JSON.stringify({ showRank: true, showDiff: false }) });
 t('showRank復元', w2.document.body.classList.contains('show-rank'));
 t('showDiffはOFFのまま', !w2.document.body.classList.contains('show-diff'));
 t('スイッチ状態も復元', w2.document.getElementById('swRank').classList.contains('on') && !w2.document.getElementById('swDiff').classList.contains('on'));

@@ -13,7 +13,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await page.setViewport({ width: 400, height: 820, deviceScaleFactor: 1.5 });
   await page.evaluateOnNewDocument((th) => {
     localStorage.clear();
-    localStorage.setItem('mahjong_tutorial_shown', '1');
+    localStorage.setItem('mahjong_tutorial_shown', '2');
     localStorage.setItem('mahjong_theme', th);
   }, theme);
   await page.goto(APP, { waitUntil: 'networkidle0' });

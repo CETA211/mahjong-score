@@ -35,15 +35,15 @@ setTimeout(() => {
   t('ステップ1はスワイプデモ', d.getElementById('coachDemo').className.includes('anim-swipe'));
   t('ドット3個', d.querySelectorAll('.coach-dot').length === 3);
   d.getElementById('coachNextBtn').click();
-  t('ステップ2は2タップデモ', d.getElementById('coachDemo').className.includes('anim-dtap'));
+  t('ステップ2は1タップデモ（ツモ）', d.getElementById('coachDemo').className.includes('anim-tap') && d.getElementById('coachTitle').textContent.includes('ツモ'));
   d.getElementById('coachNextBtn').click();
   t('最終ステップのボタンは「はじめる」', d.getElementById('coachNextBtn').textContent === 'はじめる');
   d.getElementById('coachNextBtn').click();
-  t('閉じるとLS_TUTORIALが立つ', w.localStorage.getItem('mahjong_tutorial_shown') === '1');
+  t('閉じるとLS_TUTORIALが立つ', w.localStorage.getItem('mahjong_tutorial_shown') === '2');
   t('コーチ非表示', !d.getElementById('coachOverlay').classList.contains('show'));
 
   console.log('--- ⑤ 2回目以降は表示されない ---');
-  const w2 = boot({ mahjong_tutorial_shown: '1' });
+  const w2 = boot({ mahjong_tutorial_shown: '2' });
   setTimeout(() => {
     t('2回目はコーチ非表示', !w2.document.getElementById('coachOverlay').classList.contains('show'));
 
