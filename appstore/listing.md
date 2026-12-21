@@ -42,7 +42,7 @@ App Store Connect に入力する内容のまとめ。日本語（プライマ�
 
 ■ 直感操作
 ・支払う人 → 相手へスワイプするだけで点数移動（ロン）
-・カードを2回タップでツモ入力
+・カードを1回タップでツモ入力
 ・点数表から飜・符を選ぶだけ。手入力もOK
 
 ■ 対局の進行もこのアプリで完結
@@ -93,7 +93,7 @@ It replaces the physical point sticks (tenbo) used at the table.
 
 What it does:
 - Swipe between two player cards to move points from one player to another.
-- Double-tap a card to enter a self-draw.
+- Tap a card to enter a self-draw.
 - Automatically tracks the dealer, hand number, honba counter and riichi deposits.
 - At the end of a game, converts raw points into unitless ranking points
   (Uma/Oka) to display the finishing order.
@@ -142,3 +142,12 @@ The Settings screen contains no rate, money or stake option of any kind.
 - 1.0.0: 「初回リリース」
 - 1.0.1: 欠番（公開中の「1.0」のビルド10が内部的に 1.0.1 のため、Apple 側で使用済み。エラー 90186）
 - 1.0.2（掲載情報の更新のみ）: 新機能欄「App Store の紹介画像とアプリ名の表記を更新しました（アプリの機能に変更はありません）」
+- 1.1.0（準備中）: 説明文と審査メモの「1回タップでツモ」はこの版から。1.0.2 までの掲載文は「2回タップでツモ」のまま。新機能欄:
+
+```
+・ツモの入力が1回タップになりました。点数の調整は2回タップです
+・場の合計点がずれたとき、画面でお知らせするようにしました
+・対局中は、親と席順が変わらないようにしました
+・長い名前がカードからはみ出さないようにしました（新しく入力できるのは7文字まで）
+・リセットを取り消したとき、起家が元に戻らない不具合を直しました
+```
