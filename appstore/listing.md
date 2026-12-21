@@ -131,7 +131,7 @@ The Settings screen contains no rate, money or stake option of any kind.
 | 3 | 03_ron | 飜・符は 点数表から選ぶだけ ／ 親・子・本場・供託も自動で計算 |
 | 4 | 04_land（iPhoneのみ） | 横にすれば 卓の真ん中に ／ 置いたまま全員で使える |
 | 5 | gameend | 順位点まで 自動で集計 ／ 結果はコピーしてすぐ共有 |
-| 6 | ryuukyoku | 立直・流局・本場も 自動で進行 ／ テンパイした人をタップするだけ |
+| 6 | ryuukyoku | 立直・流局・本場も アプリ1つで完結 ／ テンパイした人をタップするだけ |
 | 7 | picker | 気分で選べる 3つのテーマ |
 
 - iPhone 6.7インチ（1290x2796）は7枚、iPad 13インチ（2064x2752）は6枚（卓中央レイアウトは iPhone 横向き専用のため iPad には載せない）
