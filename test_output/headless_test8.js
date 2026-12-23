@@ -40,6 +40,12 @@ t('タップ直後はまだ何も開かない', !shown('modal') && !shown('adjus
 await tick(320);
 t('1タップでツモ画面が開く', shown('modal') && $('transferInfo').textContent.includes('プレイヤー2') && $('transferInfo').textContent.includes('ツモ'));
 t('1タップで調整画面は開かない', !shown('adjustModal'));
+{ /* ツモ（子）の点数表はロンと同じ幅にするため、子と親の払いを2行に分ける */
+  const mg = [...d.querySelectorAll('#tsumoScoreRail .score-chip')].find(c => c.textContent.includes('満貫'));
+  const rows = mg ? [...mg.querySelectorAll('.score-chip-val.pair span')].map(s => s.textContent) : [];
+  t('ツモの点数表: 子と親を2行で表示', rows.length === 2 && rows[0] === '子2,000' && rows[1] === '親4,000');
+  t('ツモの点数表: 「/」でつないだ1行表示はしない', !/\d\/\d/.test($('tsumoScoreRail').textContent));
+}
 click('cancelBtn');
 t('開いた直後のタップはボタンに効かない', shown('modal'));
 await tick(260);

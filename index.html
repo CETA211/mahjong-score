@@ -740,6 +740,8 @@
       font-size: 0.82rem; font-weight: 800; color: var(--gold);
       line-height: 1.15; font-feature-settings: "tnum";
     }
+    .score-chip-val.pair span { display: block; }
+    .score-chip-val.pair small { font-size: 0.68em; font-weight: 700; color: var(--dim); margin-right: 2px; }
     .score-chip-lbl {
       font-size: 0.7rem; color: var(--dim);  /* 8.6px相当では対局距離で判読不能のため底上げ */
       margin-top: 3px; line-height: 1.2; white-space: pre-line;
@@ -1432,6 +1434,19 @@
        横画面＝卓中央表示モード（4方向へ点数を向けて大きく表示）
        スマホを横にして麻雀卓の中央に置く用途
        ══════════════════════════════════════════════════ */
+    /* 縦でも背の低い画面（幅320の旧 iPhone SE など）はツモ画面が収まらないので、横画面と同じく
+       決定/キャンセルをシート下部に固定する（押すためにスクロールが要らないように） */
+    @media (orientation: portrait) and (max-height: 600px) {
+      .modal-sheet { padding-bottom: 0; }
+      .modal-actions {
+        position: sticky; bottom: 0; z-index: 3;
+        margin: 7px -18px 0; padding: 9px 18px max(9px, env(safe-area-inset-bottom));
+        background: #0a160a;
+      }
+      [data-theme="light"] .modal-actions { background: #faf6ee; }
+      [data-skin="green"] .modal-actions { background: #ffffff; }
+    }
+
     @media (orientation: landscape) and (max-height: 560px) {
       body { padding: 0; overflow: hidden; }
       .app { max-width: none; width: 100vw; height: 100dvh; }
@@ -3153,7 +3168,9 @@
         valHtml = `<div class="score-chip-val">${e.all.toLocaleString()}</div><div class="score-chip-lbl">オール\n${chipLabel(e)}</div>`;
         chip.dataset.all = e.all;
       } else {
-        valHtml = `<div class="score-chip-val">${e.ko.toLocaleString()}/${e.oya.toLocaleString()}</div><div class="score-chip-lbl">${chipLabel(e)}</div>`;
+        /* 「1,800/3,600」を1行にするとカードがロンより広くなり、画面の端で切れずに横へ動かせると気づけない。
+           子と親の払いを2行に分けてロンと同じ幅にする */
+        valHtml = `<div class="score-chip-val pair"><span><small>子</small>${e.ko.toLocaleString()}</span><span><small>親</small>${e.oya.toLocaleString()}</span></div><div class="score-chip-lbl">${chipLabel(e)}</div>`;
         chip.dataset.ko = e.ko; chip.dataset.oya = e.oya;
       }
       chip.innerHTML = valHtml;
