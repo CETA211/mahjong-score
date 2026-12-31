@@ -20,7 +20,7 @@ function boot(seed) {
 }
 
 console.log('--- デフォルトはグリーン ---');
-let w = boot({ mahjong_tutorial_shown: '1' });
+let w = boot({ mahjong_tutorial_shown: '2' });
 let d = w.document;
 t('論理テーマ=green (data-theme-name)', d.documentElement.getAttribute('data-theme-name') === 'green');
 t('描画土台=light (data-theme)', d.documentElement.getAttribute('data-theme') === 'light');
@@ -60,14 +60,14 @@ d.querySelector('.tp-item[data-theme-val="dark"]').click();
 t('ピッカーで和テーマに', d.documentElement.getAttribute('data-theme-name') === 'dark');
 
 console.log('--- 再起動でテーマ復元（旧名 mleague は green に移行） ---');
-const w2 = boot({ mahjong_tutorial_shown: '1', mahjong_theme: 'mleague' });
+const w2 = boot({ mahjong_tutorial_shown: '2', mahjong_theme: 'mleague' });
 t('旧mleague保存値がgreenに移行', w2.document.documentElement.getAttribute('data-theme-name') === 'green');
 t('スウォッチも復元', w2.document.querySelector('.theme-sw[data-theme-val="green"]').classList.contains('on'));
-const w2b = boot({ mahjong_tutorial_shown: '1', mahjong_theme: 'dark' });
+const w2b = boot({ mahjong_tutorial_shown: '2', mahjong_theme: 'dark' });
 t('dark復元', w2b.document.documentElement.getAttribute('data-theme-name') === 'dark');
 
 console.log('--- 不正値はgreenにフォールバック ---');
-const w3 = boot({ mahjong_tutorial_shown: '1', mahjong_theme: 'bogus' });
+const w3 = boot({ mahjong_tutorial_shown: '2', mahjong_theme: 'bogus' });
 t('不正テーマ→green', w3.document.documentElement.getAttribute('data-theme-name') === 'green');
 
 console.log('');

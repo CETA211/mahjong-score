@@ -34,7 +34,9 @@ const SCENES = [
   { id: 'ron',       cap: '飜・符は<br><em>点数表から選ぶだけ</em>', sub: '親・子・本場・供託も自動で計算' },
   { id: 'land',      cap: '横にすれば<br><em>卓の真ん中に</em>',     sub: '置いたまま全員で使える' },
   { id: 'gameend',   cap: '順位点まで<br><em>自動で集計</em>',       sub: '結果はコピーしてすぐ共有' },
-  { id: 'ryuukyoku', cap: '立直・流局・本場も<br><em>自動で進行</em>', sub: 'テンパイした人をタップするだけ' },
+  /* 「自動で進行」はタップ操作が要るので不正確（2026-12-21 ユーザー指摘）→「このアプリで完結」。
+   * 補足は見出しの3つに対応させる（立直=供託 / 流局=罰符 / 本場）。流局だけの話にしない */
+  { id: 'ryuukyoku', cap: '立直・流局・本場も<br><em>このアプリで完結</em>', sub: '供託・罰符・本場の計算はおまかせ' },
   { id: 'picker',    cap: '気分で選べる<br><em>3つのテーマ</em>',    sub: '' },
 ].filter(sc => !(IPAD && sc.id === 'land'));  /* 卓中央レイアウトは iPhone 横向き専用（高さ<=560）。iPad では出ないので載せない */
 
@@ -53,7 +55,7 @@ async function appShot(scene) {
     : null;
   await page.evaluateOnNewDocument((names, live) => {
     localStorage.clear();
-    localStorage.setItem('mahjong_tutorial_shown', '1');
+    localStorage.setItem('mahjong_tutorial_shown', '2');
     localStorage.setItem('mahjong_theme', 'green');
     localStorage.setItem('mahjong_player_names', JSON.stringify(names));
     if (live) localStorage.setItem('mahjong_live_state', JSON.stringify(live));

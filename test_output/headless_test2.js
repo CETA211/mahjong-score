@@ -84,26 +84,24 @@ if (rows.length === 3) {
 console.log('--- 雀魂: チョンボ（子）の罰符分配 ---');
 w = boot({ mahjong_ruleset: 'jantama' });
 d = w.document;
-// adjustPid を作るため openAdjustModal 経由が必要 → シングルタップはタイマー絡み。
-// mousedown→mouseup（移動なし）でhandleTap → DTAP_MS+50後にopenAdjustModal
+// 点数調整は2タップで開く（mousedown→mouseup を2回）
 const sc4 = id => parseInt(d.getElementById('score-' + id).textContent.replace(/,/g, ''), 10);
 const card = d.querySelector('[data-player-id="north"]'); // north は子（親=east）
-card.dispatchEvent(new w.MouseEvent('mousedown', { button: 0, clientX: 0, clientY: 0, bubbles: true }));
-w.dispatchEvent(new w.MouseEvent('mouseup', { clientX: 0, clientY: 0, bubbles: true }));
+for (let i = 0; i < 2; i++) {
+  card.dispatchEvent(new w.MouseEvent('mousedown', { button: 0, clientX: 0, clientY: 0, bubbles: true }));
+  w.dispatchEvent(new w.MouseEvent('mouseup', { clientX: 0, clientY: 0, bubbles: true }));
+}
 setTimeout(async () => {
   const tick = (ms = 30) => new Promise(r => setTimeout(r, ms));
-  const adjShown = d.getElementById('adjustModal').classList.contains('show');
-  console.log('  (タップ→調整モーダル: ' + adjShown + ')');
-  if (adjShown) {
-    d.getElementById('chomboBtn').click();
-    await tick(); d.getElementById('confirmYesBtn').click(); await tick();
-    t('チョンボ(子): 本人 -8000', sc4('north') === 17000);
-    t('チョンボ(子): 親 +4000', sc4('east') === 29000);
-    t('チョンボ(子): 他の子 +2000', sc4('west') === 27000 && sc4('south') === 27000);
-    t('チョンボ: 本場据え置き 0本場', d.getElementById('ciSub').textContent.includes('0本場'));
-    t('チョンボ: リーチバッジ解除', !d.querySelector('.player-card.riichi'));
-  }
+  t('2タップ→調整モーダルが開く', d.getElementById('adjustModal').classList.contains('show'));
+  d.getElementById('chomboBtn').click();
+  await tick(); d.getElementById('confirmYesBtn').click(); await tick();
+  t('チョンボ(子): 本人 -8000', sc4('north') === 17000);
+  t('チョンボ(子): 親 +4000', sc4('east') === 29000);
+  t('チョンボ(子): 他の子 +2000', sc4('west') === 27000 && sc4('south') === 27000);
+  t('チョンボ: 本場据え置き 0本場', d.getElementById('ciSub').textContent.includes('0本場'));
+  t('チョンボ: リーチバッジ解除', !d.querySelector('.player-card.riichi'));
   console.log('');
   console.log('RESULT: pass=' + pass + ' fail=' + fail);
   process.exit(fail ? 1 : 0);
-}, 600);
+}, 50);

@@ -23,20 +23,20 @@ const tick = (ms = 30) => new Promise(r => setTimeout(r, ms));
 (async () => {
 
 console.log('--- 名前の永続化 ---');
-let w = boot({ mahjong_tutorial_shown: '1' });
+let w = boot({ mahjong_tutorial_shown: '2' });
 let d = w.document;
 const nameInput = d.getElementById('name-east');
 nameInput.value = 'しょうた';
 nameInput.dispatchEvent(new w.Event('input', { bubbles: true }));
 t('入力でLS_NAMESに保存', JSON.parse(w.localStorage.getItem('mahjong_player_names')).east === 'しょうた');
 // 再起動で復元
-let w2 = boot({ mahjong_tutorial_shown: '1', mahjong_player_names: JSON.stringify({ east: 'しょうた', north: '' }) });
+let w2 = boot({ mahjong_tutorial_shown: '2', mahjong_player_names: JSON.stringify({ east: 'しょうた', north: '' }) });
 t('再起動で名前復元', w2.document.getElementById('name-east').value === 'しょうた');
 t('空文字はデフォルトのまま', w2.document.getElementById('name-north').value === 'プレイヤー4');
 
 console.log('--- 順位バッジ / TOP点差 ---');
 w = boot({
-  mahjong_tutorial_shown: '1',
+  mahjong_tutorial_shown: '2',
   mahjong_live_state: JSON.stringify({
     scores: { north: 31000, west: 12000, east: 40000, south: 17000 },
     dealerId: 'east', kyoku: 0, honbaGame: 0, kyotaku: 0,
@@ -49,7 +49,7 @@ t('1位の点差表示はTOP', d.getElementById('diff-east').textContent === 'TO
 t('north点差 −9,000', d.getElementById('diff-north').textContent === '−9,000');
 
 console.log('--- リーチバッジ：宣言→表示、和了→解除 ---');
-w = boot({ mahjong_tutorial_shown: '1' });
+w = boot({ mahjong_tutorial_shown: '2' });
 d = w.document;
 d.getElementById('riichiBtn').click();
 [...d.querySelectorAll('#riichiPlayerList .pick-btn')][0].click(); // north
@@ -74,7 +74,7 @@ t('さらにundoでバッジ解除', !d.querySelector('.player-card.riichi'));
 
 console.log('--- リロードでリーチバッジ復元 ---');
 w2 = boot({
-  mahjong_tutorial_shown: '1',
+  mahjong_tutorial_shown: '2',
   mahjong_live_state: JSON.stringify({
     scores: { north: 24000, west: 25000, east: 25000, south: 25000 },
     dealerId: 'east', kyoku: 0, honbaGame: 0, kyotaku: 1, riichiIds: ['north'],
@@ -83,7 +83,7 @@ w2 = boot({
 t('リロード後もバッジ表示', w2.document.querySelector('[data-player-id="north"]').classList.contains('riichi'));
 
 console.log('--- カスタム確認ダイアログ ---');
-w = boot({ mahjong_tutorial_shown: '1' });
+w = boot({ mahjong_tutorial_shown: '2' });
 d = w.document;
 t('confirmモーダルが存在', !!d.getElementById('confirmModal'));
 d.getElementById('resetBtn').click();
@@ -95,7 +95,7 @@ await tick();
 t('キャンセルで閉じる', !d.getElementById('confirmModal').classList.contains('show'));
 
 console.log('--- フローティング点数表示 ---');
-w = boot({ mahjong_tutorial_shown: '1' });
+w = boot({ mahjong_tutorial_shown: '2' });
 d = w.document;
 await tick(); // init完了（suppressFloat解除）待ち
 d.getElementById('riichiBtn').click();

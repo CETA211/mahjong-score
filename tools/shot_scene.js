@@ -19,7 +19,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const page = await browser.newPage();
   await page.setViewport({ width: 400, height: 820, deviceScaleFactor: 1.5 });
   await page.evaluateOnNewDocument((th, names, live) => {
-    localStorage.setItem('mahjong_tutorial_shown', '1');
+    localStorage.setItem('mahjong_tutorial_shown', '2');
     localStorage.setItem('mahjong_theme', th);
     localStorage.setItem('mahjong_player_names', JSON.stringify(names));
     if (live) localStorage.setItem('mahjong_live_state', JSON.stringify(live));
